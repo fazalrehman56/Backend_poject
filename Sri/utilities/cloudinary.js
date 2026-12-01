@@ -21,7 +21,7 @@ export const uploadCloudinary = async (localFile) => {
 
     } catch (error) {
         fs.unlinkSync(localFile);
-        console.log(error);
+        console.log(error,"error while uploading to cloudnirary");
         return null;
     }
 };
