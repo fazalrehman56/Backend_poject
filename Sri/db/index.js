@@ -22,13 +22,11 @@ const connectDB = async () => {
   } catch (error) {
     
      console.error("DB connection error:", error.message)
-     .catch((err) => {
-  console.log("MongoDB Connection Failed:", err);
-  process.exit(1); 
-});
+   throw error
      
     
-  }
-};
+  
+}
+}
 
 export default connectDB;
