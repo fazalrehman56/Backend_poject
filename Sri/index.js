@@ -15,4 +15,5 @@ connectDB()
   })
   .catch((err) => {
     console.log("MongoDB Connection Failed:", err);
+       process.exit(1);
   });
