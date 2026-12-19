@@ -20,7 +20,7 @@ const connectDB = async () => {
 
    
   } catch (error) {
-    ApiError(401,"database suppose to be connect",error)
+    
      console.error("DB connection error:", error.message)
     
   }
