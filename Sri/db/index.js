@@ -7,6 +7,7 @@ dns.setServers(["8.8.8.8", "1.1.1.1"]);
 
 import mongoose from "mongoose";
 import  {DB_NAME}  from "../constants.js"; // verify filename/spelling
+import ApiError from "../utilities/apierrors.js";
 
 
 
@@ -16,10 +17,10 @@ const connectDB = async () => {
     dbName: DB_NAME,
     
 });
- console.log(database);
 
    
   } catch (error) {
+    ApiError(401,"database suppose to be connect")
     console.log("DB connection error:", error);
   }
 };
