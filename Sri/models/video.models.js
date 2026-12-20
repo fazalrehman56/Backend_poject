@@ -2,12 +2,12 @@ import mongoose from "mongoose";
 import mongooseAggregatePaginate from "mongoose-aggregate-paginate-v2";
 const videoSchema = new mongoose.Schema(
     {
-     videofile:{
+     videoFile:{
         type:String,//aws services
         required : true,
     
      },
-     thubnail:{
+     thumbnail:{
         type:String, //aws services
         required : true,
        
@@ -17,10 +17,10 @@ const videoSchema = new mongoose.Schema(
         ref:"User",
         required:true,
      },
-     tittle:{
+     title:{
         type : String, // from aws kin services
         required : true,
-        lowercase : true,
+        
      },
       description:{
         type : String, 
@@ -28,16 +28,16 @@ const videoSchema = new mongoose.Schema(
         lowercase :true,
 
      },
-     duaration:{
+     duration:{
         type : Number, 
         required : true,
      },
-     veiws:{
+     views:{
         type:Number,
         required : true,
         default: 0
      },
-     ispubliched:{
+     isPublished:{
         type:Boolean,
         default:false
      }
