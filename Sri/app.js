@@ -27,7 +27,9 @@ app.use(cookieParser());
 
 //  Routes
 import router from "./routes/user.routes.js";
+import healthCheckRoute from "./routes/healthcheck.routes.js";
 app.use("/api/v1/user", router);
+app.use("/api/v1/healthcheck",healthCheckRoute)
 //global error handler comes after routes
 app.use((err,req,res,next)=>{
  const statusCode = err.statusCode || 500;
