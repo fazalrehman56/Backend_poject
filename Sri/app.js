@@ -28,5 +28,15 @@ app.use(cookieParser());
 //  Routes
 import router from "./routes/user.routes.js";
 app.use("/api/v1/user", router);
-
+//global error handler comes after routes
+app.use((err,req,res,next)=>{
+ const statusCode = err.statusCode || 500;
+ const message = err.message || "internal server error"
+ return res.statusCode(statusCode).json({
+  success:false,
+  message:message,
+  statusCode:statusCode,
+  error:err.error || []
+ })
+})
 export { app };
