@@ -257,7 +257,7 @@ const changeCoverImg = asyncHandler(async (req, res) => {
      const user = await User.findByIdAndUpdate(
           req.user._id,
           {
-               $set: { coverImage: coverImg.usecure_url }
+               $set: { coverImage: coverImg.secure_url }
           },
           { new: true }
      ).select("-password -refreshToken")
