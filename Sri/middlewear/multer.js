@@ -10,7 +10,7 @@ const storage = multer.diskStorage({ //disk m store hohi file
   filename: function (req, file, cb) { //file kis name say save hogi
    
       // if (err) return cb(err)
-      cb(null, file.originalname)
+      cb(null, Date.now() +"-"+ file.originalname)
     
   }
 })
