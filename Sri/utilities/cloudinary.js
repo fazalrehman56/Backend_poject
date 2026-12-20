@@ -15,7 +15,7 @@ export const uploadCloudinary = async (localFile) => {
             resource_type: "auto"
         });
 
-        console.log("File uploaded on Cloudinary:", uploadResult.url);
+        console.log("File uploaded on Cloudinary:", uploadResult.secure_url);
         fs.unlinkSync(localFile);
         return uploadResult;
 
