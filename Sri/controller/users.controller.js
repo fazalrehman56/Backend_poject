@@ -202,6 +202,14 @@ const upadateUserDetails = asyncHandler(async (req, res) => {
      if (!fullName?.trim() || !email?.trim()) {
           throw new ApiError(400, "All fields are required")
      }
+
+     const emailTaken = await User.findOne({
+          email:email.toLowerCase(),
+          _id : {$ne:req.user._id}
+     })
+     if(emailTaken){
+          throw new ApiError(409,"email is already in use")
+     }
      const user = await User.findByIdAndUpdate(
           req.user._id,
           {
