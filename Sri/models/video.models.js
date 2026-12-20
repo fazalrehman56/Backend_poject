@@ -25,12 +25,11 @@ const videoSchema = new mongoose.Schema(
       description:{
         type : String, 
         required : true,
-        lowercase :true,
 
      },
      duration:{
         type : Number, 
-       
+        required : true,
      },
      views:{
         type:Number,
