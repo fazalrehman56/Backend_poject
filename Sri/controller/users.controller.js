@@ -80,8 +80,8 @@ const registerUsers = asyncHandler(async (req, res) => {
           fullName,
           password,
           email,
-          avatar: avatar.url,
-          coverImage: CoverImg?.url || ""
+          avatar: avatar.secure_url,
+          coverImage: CoverImg?.secure_url || ""
 
      })
      //user field mae sy password and refresh_Token hta do
@@ -222,14 +222,14 @@ const changeAvator = asyncHandler(async (req, res) => {
           throw new ApiError(400, "All fields are required")
      }
      const avator = await uploadCloudinary(avatorLocalPath)
-     if (!avator?.url) {
+     if (!avator?.secure_url) {
           throw new ApiError(400, "error while uplaoding file to cloudniary")
      }
 
      const user = await User.findByIdAndUpdate(
           req.user._id,
           {
-               $set: { avatar: avator.url }
+               $set: { avatar: avator.secure_url }
           },
           { new: true }
      ).select("-password -refreshToken")
@@ -242,14 +242,14 @@ const changeCoverImg = asyncHandler(async (req, res) => {
           throw new ApiError(400, "All fields are required")
      }
      const coverImg = await uploadCloudinary(coverImgLocalPath)
-     if (!coverImg?.url) {
+     if (!coverImg?.secure_url) {
           throw new ApiError(400, "error while uplaoding file to cloudniary")
      }
 
      const user = await User.findByIdAndUpdate(
           req.user._id,
           {
-               $set: { coverImage: coverImg.url }
+               $set: { coverImage: coverImg.usecure_url }
           },
           { new: true }
      ).select("-password -refreshToken")
