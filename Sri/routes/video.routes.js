@@ -7,7 +7,7 @@ import { upload } from '../middlewear/multer.js';
 const routerVideo = Router();
 routerVideo.use(jwtVerify); // Apply verifyJWT middleware to all routes in this file
 
-routerVideo.route("/").get(getAllVideos)
+routerVideo.route("/")
     .post(
         upload.fields([
             {
