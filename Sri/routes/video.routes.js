@@ -1,20 +1,13 @@
 import { Router } from 'express';
-import {
-    deleteVideo,
-    getAllVideos,
-    getVideoById,
-    publishAVideo,
-    togglePublishStatus,
-    updateVideo,
-} from "../controllers/video.controller.js"
+import { publishAVideo } from '../controller/video.controller.js';
 
 import { jwtVerify } from '../middlewear/Auth.js';
 import { upload } from '../middlewear/multer.js';
 
-const router = Router();
-router.use(jwtVerify); // Apply verifyJWT middleware to all routes in this file
+const routerVideo = Router();
+routerVideo.use(jwtVerify); // Apply verifyJWT middleware to all routes in this file
 
-router.route("/").get(getAllVideos)
+routerVideo.route("/").get(getAllVideos)
     .post(
         upload.fields([
             {
@@ -31,12 +24,12 @@ router.route("/").get(getAllVideos)
         
     );
 
-router
+routerVideo
     .route("/:videoId")
     .get(getVideoById)
     .delete(deleteVideo)
     .patch(upload.single("thumbnail"), updateVideo);
 
-router.route("/toggle/publish/:videoId").patch(togglePublishStatus);
+routerVideo.route("/toggle/publish/:videoId").patch(togglePublishStatus);
 
-export default router
+export default routerVideo

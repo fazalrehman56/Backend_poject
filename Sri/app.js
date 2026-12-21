@@ -28,7 +28,9 @@ app.use(cookieParser());
 //  Routes
 import router from "./routes/user.routes.js";
 import healthCheckRoute from "./routes/healthcheck.routes.js";
+import routerVideo from "./routes/video.routes.js";
 app.use("/api/v1/user", router);
+app.use("/api/v1/videos", routerVideo);
 app.use("/api/v1/healthcheck",healthCheckRoute)
 //global error handler comes after routes
 app.use((err,req,res,next)=>{
