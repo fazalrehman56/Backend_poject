@@ -1,0 +1,47 @@
+import ApiError from "../utilities/apierrors.js"
+import { uploadCloudinary } from "../utilities/cloudinary.js"
+import { Video } from "../models/video.models.js"
+import { ApiResponse } from "../utilities/ResponseApi"
+
+const publishAVideo = asyncHandler(async (req, res) => {
+     // 1. title, description req.body se lo, validate karo (khali na hon)
+     // 2. videoFile aur thumbnail ke local paths lo, dono check karo
+     // 3. dono Cloudinary pe upload karo
+     // 4. upload fail ho to error throw karo
+     // 5. Video.create({...}): duration kahan se? owner kahan se?
+     // 6. 201 ke saath response bhejo
+
+     const {title,description} = req.body
+     console.log(title,description)
+     if([title,description].some((field)=> !field.trim() )){
+        throw new ApiError(400,"all fields are required")
+     }
+     const localVideoPath = req.files?.videoFile?.[0]?.path;
+     const localThumbnailPath = req.files?.thumbnail?.[0]?.path;
+     console.log(localThumbnailPath,localVideoPath)
+     if (!localVideoPath || !localThumbnailPath) {
+    throw new ApiError(400, "Video and thumbnail files are required");
+}
+  const thumbnail = await uploadCloudinary(localThumbnailPath)
+    const Video = await uploadCloudinary(localVideoPath)
+     if (!thumbnail ||! Video ) {
+              throw new ApiError(500, "thumbnail or video upload failed, try again")
+         }
+         const videoCreate = await Video.create({
+            title,
+            description,
+            videoFile:Video.secure_url,
+            thumbnail : thumbnail.secure_url,
+            owner : req.user.username,
+         })
+
+         if(!videoCreate){
+           throw new ApiError(500, "something went worng while upload the video")
+         }
+            
+         res.status(200).json(new ApiResponse(200,videoCreate,"video uplaod successfully"))
+
+
+})
+
+export {publishAVideo}
