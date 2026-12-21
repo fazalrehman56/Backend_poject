@@ -27,12 +27,14 @@ const publishAVideo = asyncHandler(async (req, res) => {
      if (!thumbnail ||! VideoUpload ) {
               throw new ApiError(500, "thumbnail or video upload failed, try again")
          }
+         console.log("video details",VideoUpload)
          const videoCreate = await Video.create({
             title,
             description,
             videoFile:VideoUpload.secure_url,
             thumbnail : thumbnail.secure_url,
             owner : req.user._id,
+            duration:VideoUpload.duration
          })
 
          if(!videoCreate){
