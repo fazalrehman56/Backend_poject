@@ -2,7 +2,7 @@ import ApiError from "../utilities/apierrors.js"
 import { uploadCloudinary } from "../utilities/cloudinary.js"
 import  {Video}  from "../models/video.models.js"
 import { ApiResponse } from "../utilities/ResponseApi.js"
-import asyncHandler from "../utilities/asynchandler"
+import asyncHandler from "../utilities/asynchandler.js"
 const publishAVideo = asyncHandler(async (req, res) => {
      // 1. title, description req.body se lo, validate karo (khali na hon)
      // 2. videoFile aur thumbnail ke local paths lo, dono check karo
@@ -39,7 +39,7 @@ const publishAVideo = asyncHandler(async (req, res) => {
            throw new ApiError(500, "something went worng while upload the video")
          }
             
-         res.status(200).json(new ApiResponse(200,videoCreate,"video uplaod successfully"))
+         res.status(201).json(new ApiResponse(201,videoCreate,"video uplaod successfully"))
 
 
 })

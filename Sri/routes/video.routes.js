@@ -24,12 +24,8 @@ routerVideo.route("/").get(getAllVideos)
         
     );
 
-routerVideo
-    .route("/:videoId")
-    .get(getVideoById)
-    .delete(deleteVideo)
-    .patch(upload.single("thumbnail"), updateVideo);
+//routerVideo.route("/:videoId").get(getVideoById).delete(deleteVideo).patch(upload.single("thumbnail"), updateVideo);
 
-routerVideo.route("/toggle/publish/:videoId").patch(togglePublishStatus);
+//routerVideo.route("/toggle/publish/:videoId").patch(togglePublishStatus);
 
 export default routerVideo
