@@ -18,7 +18,7 @@ const publishAVideo = asyncHandler(async (req, res) => {
      }
      const localVideoPath = req.files?.videoFile?.[0]?.path;
      const localThumbnailPath = req.files?.thumbnail?.[0]?.path;
-     console.log(localThumbnailPath,localVideoPath)
+
      if (!localVideoPath || !localThumbnailPath) {
     throw new ApiError(400, "Video and thumbnail files are required");
 }
@@ -27,7 +27,7 @@ const publishAVideo = asyncHandler(async (req, res) => {
      if (!thumbnail ||! VideoUpload ) {
               throw new ApiError(500, "thumbnail or video upload failed, try again")
          }
-         console.log("video details",VideoUpload)
+         
          const videoCreate = await Video.create({
             title,
             description,
