@@ -1,7 +1,6 @@
 import ApiError from "../utilities/apierrors.js"
 import { uploadCloudinary } from "../utilities/cloudinary.js"
 import { Video } from "../models/video.models.js"
-import { User } from "../models/user.models.js"
 import { ApiResponse } from "../utilities/ResponseApi.js"
 import asyncHandler from "../utilities/asynchandler.js"
 import mongoose, { isValidObjectId } from "mongoose"
@@ -61,7 +60,7 @@ const getVideoById = asyncHandler(async (req, res) => {
     // 5. 200 ke saath video bhejo (result array hai, to kaunsa element?)
 
     const { videoId } = req.params;
-    if (isValidObjectId(videoId)) {
+    if (!isValidObjectId(videoId)) {
         throw new ApiError(400, "videoID is invalid")
     }
     const video = await Video.aggregate([
@@ -73,7 +72,7 @@ const getVideoById = asyncHandler(async (req, res) => {
         },
         {
             $lookup: {
-                from: "User",
+                from: "users",
                 localField: "owner",
                 foreignField: "_id",
                 as: "owner",
@@ -97,11 +96,11 @@ const getVideoById = asyncHandler(async (req, res) => {
         }
     ])
 
-    if(!video){
-        throw new ApiError(404,"video not found")
-    }
+      if (!video?.length) {
+          throw new ApiError(404, "video does not exist")
+     }
 
-    return res.status(200).json(new ApiResponse(200,video,"videofound succesfully"))
+    return res.status(200).json(new ApiResponse(200,video[0],"videofound succesfully"))
 
 
 })

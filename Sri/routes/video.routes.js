@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { publishAVideo } from '../controller/video.controller.js';
-
+import { getVideoById } from '../controller/video.controller.js';
 import { jwtVerify } from '../middlewear/Auth.js';
 import { upload } from '../middlewear/multer.js';
 
@@ -23,6 +23,7 @@ routerVideo.route("/")
         publishAVideo
         
     );
+    routerVideo.route("/:videoId").get(getVideoById)
 
 //routerVideo.route("/:videoId").get(getVideoById).delete(deleteVideo).patch(upload.single("thumbnail"), updateVideo);
 
