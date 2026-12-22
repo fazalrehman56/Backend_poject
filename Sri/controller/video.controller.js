@@ -65,26 +65,7 @@ const getVideoById = asyncHandler(async (req, res) => {
         throw new ApiError(400, "videoID is invalid")
     }
     
-    // Video.findByIdAndUpdate(videoId, 
-    //     {
-    //         $inc:{
-    //              views: 1
-    //              } 
-    //     })
-    const historyUpdate = User.findByIdAndUpdate(req.user._id, 
-        {
-            $addToSet:{ 
-            watchHistory: videoId 
-            } 
-        })
-        console.log("history update here->",historyUpdate)
-        if(historyUpdate.modifiedCount===1){   //modifiedCount === 1 (True): The video ID was not in the user's watchHistory array yet, so MongoDB successfully added it.
-          Video.findByIdAndUpdate(videoId,{
-            $inc:{
-                views:1
-            }
-          })
-        }
+   
         
     const video = await Video.aggregate([
         {
@@ -122,6 +103,20 @@ const getVideoById = asyncHandler(async (req, res) => {
       if (!video?.length) {
           throw new ApiError(404, "video does not exist")
      }
+        const historyUpdate =await  User.updateOne(req.user._id, 
+        {
+            $addToSet:{ 
+            watchHistory: videoId 
+            } 
+        })
+        console.log("history update here->",historyUpdate)
+        if(historyUpdate.modifiedCount===1){   //modifiedCount === 1 (True): The video ID was not in the user's watchHistory array yet, so MongoDB successfully added it.
+         await Video.findByIdAndUpdate(videoId,{
+            $inc:{
+                views:1
+            }
+          })
+        }
 
     return res.status(200).json(new ApiResponse(200,video[0],"videofound succesfully"))
 
