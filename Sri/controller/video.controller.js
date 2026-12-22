@@ -4,6 +4,7 @@ import { Video } from "../models/video.models.js"
 import { ApiResponse } from "../utilities/ResponseApi.js"
 import asyncHandler from "../utilities/asynchandler.js"
 import mongoose, { isValidObjectId } from "mongoose"
+import { User } from "../models/user.models.js"
 const publishAVideo = asyncHandler(async (req, res) => {
     // 1. title, description req.body se lo, validate karo (khali na hon)
     // 2. videoFile aur thumbnail ke local paths lo, dono check karo
@@ -63,6 +64,28 @@ const getVideoById = asyncHandler(async (req, res) => {
     if (!isValidObjectId(videoId)) {
         throw new ApiError(400, "videoID is invalid")
     }
+    
+    // Video.findByIdAndUpdate(videoId, 
+    //     {
+    //         $inc:{
+    //              views: 1
+    //              } 
+    //     })
+    const historyUpdate = User.findByIdAndUpdate(req.user._id, 
+        {
+            $addToSet:{ 
+            watchHistory: videoId 
+            } 
+        })
+        console.log("history update here->",historyUpdate)
+        if(historyUpdate.modifiedCount===1){   //modifiedCount === 1 (True): The video ID was not in the user's watchHistory array yet, so MongoDB successfully added it.
+          Video.findByIdAndUpdate(videoId,{
+            $inc:{
+                views:1
+            }
+          })
+        }
+        
     const video = await Video.aggregate([
         {
             $match: {
@@ -75,7 +98,7 @@ const getVideoById = asyncHandler(async (req, res) => {
                 from: "users",
                 localField: "owner",
                 foreignField: "_id",
-                as: "owner",
+                as: "ownerdetails",
                 pipeline: [{
                     $project: { // but hamy yaha p ab just user k ye 3 cheezy chaye 
                         username: 1,
@@ -90,7 +113,7 @@ const getVideoById = asyncHandler(async (req, res) => {
         {
             $addFields: {
                 owner: {
-                    $first: "$owner" 
+                    $first: "$ownerdetails" 
                 }
             }
         }
