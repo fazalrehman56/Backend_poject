@@ -79,7 +79,7 @@ const getVideoById = asyncHandler(async (req, res) => {
                 from: "users",
                 localField: "owner",
                 foreignField: "_id",
-                as: "ownerdetails",
+                as: "owner",
                 pipeline: [{
                     $project: { // but hamy yaha p ab just user k ye 3 cheezy chaye 
                         username: 1,
@@ -94,7 +94,7 @@ const getVideoById = asyncHandler(async (req, res) => {
         {
             $addFields: {
                 owner: {
-                    $first: "$ownerdetails" 
+                    $first: "$owner" 
                 }
             }
         }
@@ -103,7 +103,7 @@ const getVideoById = asyncHandler(async (req, res) => {
       if (!video?.length) {
           throw new ApiError(404, "video does not exist")
      }
-        const historyUpdate =await  User.updateOne(req.user._id, 
+        const historyUpdate =await  User.updateOne({_id :req.user._id}, 
         {
             $addToSet:{ 
             watchHistory: videoId 
@@ -111,7 +111,8 @@ const getVideoById = asyncHandler(async (req, res) => {
         })
         console.log("history update here->",historyUpdate)
         if(historyUpdate.modifiedCount===1){   //modifiedCount === 1 (True): The video ID was not in the user's watchHistory array yet, so MongoDB successfully added it.
-         await Video.findByIdAndUpdate(videoId,{
+         await Video.findByIdAndUpdate({_id:videoId},
+            {
             $inc:{
                 views:1
             }
