@@ -107,8 +107,9 @@ const getVideoById = asyncHandler(async (req, res) => {
         {
             $addToSet:{ 
             watchHistory: videoId 
-            } 
-        })
+            }
+            
+        }, { timestamps: false }  )
         console.log("history update here->",historyUpdate)
         if(historyUpdate.modifiedCount===1){   //modifiedCount === 1 (True): The video ID was not in the user's watchHistory array yet, so MongoDB successfully added it.
          await Video.findByIdAndUpdate({_id:videoId},
