@@ -183,7 +183,7 @@ const updateVideo = asyncHandler(async (req, res) => {
        video.thumbnail = thumbnailUpload.secure_url
      }
      //    phir: await video.save()
-     await video.save( {validateBeforeSave: false })
+     await video.save()
      
      
      // 8. 200 ke saath updated video bhejo
