@@ -3,7 +3,7 @@ import ApiError from "../utilities/apierrors.js";
 import asyncHandler from "../utilities/asynchandler.js";
 import jwt from "jsonwebtoken";
 
-export const jwtVerify = asyncHandler(async (req, res, next) => {
+ const jwtVerify = asyncHandler(async (req, res, next) => {
   try {
     const token =
       req.cookies?.accessToken ||

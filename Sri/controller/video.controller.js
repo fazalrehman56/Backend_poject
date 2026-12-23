@@ -161,21 +161,22 @@ const updateVideo = asyncHandler(async (req, res) => {
      let thumbnailUpload = null;
        if(thumbnail){
          thumbnailUpload = await uploadCloudinary(thumbnail)
-       }
+       
        if(!thumbnailUpload.secure_url){
         throw new ApiError(400, "error while uplaoding file to cloudniary")
        }
+    }
        
       
      // 7. jo jo field aayi hai, sirf wahi update karo:
          
      //    if (title) video.title = title
      if(title){
-      video.title = title
+      video.title?.trim() = title
      }
      //    if (description) video.description = description
      if(description){
-       video.description = description
+       video.description?.trim() = description
      }
      //    if (thumbnailUpload) video.thumbnail = thumbnailUpload.secure_url
      if(thumbnail){
