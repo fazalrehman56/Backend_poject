@@ -124,5 +124,70 @@ const getVideoById = asyncHandler(async (req, res) => {
 
 
 })
+const updateVideo = asyncHandler(async (req, res) => {
+     // 1. videoId lo (kahan se? getVideoById jaisa) aur isValidObjectId check → 400
+     const { videoId } = req.params;
+    if (!isValidObjectId(videoId)) {
+        throw new ApiError(400, "videoID is invalid")
+    }
+     // 2. title, description req.body se lo
+     //    thumbnail ka local path req.file se lo (req.files nahi!)
+     const {title,description} = req.body
+     const thumbnail = req.file?.path
+     
+     // 3. kam se kam EK cheez aani chahiye (title, description ya thumbnail)
+     //    teeno khaali hain → 400 "Nothing to update"
+      if (!title?.trim() && !description?.trim() && !thumbnail) {
+    throw new ApiError(400, "Nothing to update, at least one field required");
+    }
 
-export { publishAVideo,getVideoById }
+     // 4. video dhoondo: Video.findById(videoId)
+     //    (yahan aggregate ki zaroorat nahi, owner ki details nahi chahiye)
+     //    nahi mili → 404
+          const video = await Video.findById(videoId)
+          if(!video){
+            throw new ApiError(404,"video id not found")
+          }
+     // 5. OWNERSHIP CHECK 🔐
+     //    video.owner aur req.user._id same hain?
+     //    (=== kaam nahi karega, .equals() ya .toString() use karo)
+     //    nahi → 403 "You are not allowed to edit this video"
+         const checkValidUser = video.owner.equals(req.user._id)
+         if (!checkValidUser) {
+    throw new ApiError(403, "You are not authorized to update this video");
+    }
+     // 6. agar naya thumbnail aaya hai → Cloudinary pe upload karo
+     //    upload fail → 500
+     let thumbnailUpload = null;
+       if(thumbnail){
+         thumbnailUpload = await uploadCloudinary(thumbnail)
+       }
+       if(!thumbnailUpload.secure_url){
+        throw new ApiError(400, "error while uplaoding file to cloudniary")
+       }
+       
+      
+     // 7. jo jo field aayi hai, sirf wahi update karo:
+         
+     //    if (title) video.title = title
+     if(title){
+      video.title = title
+     }
+     //    if (description) video.description = description
+     if(description){
+       video.description = description
+     }
+     //    if (thumbnailUpload) video.thumbnail = thumbnailUpload.secure_url
+     if(thumbnail){
+       video.thumbnail = thumbnailUpload.secure_url
+     }
+     //    phir: await video.save()
+     await video.save( {validateBeforeSave: false })
+     
+     
+     // 8. 200 ke saath updated video bhejo
+      return res.status(200)
+               .json(new ApiResponse(200, video, "video's details Updated/changed"))
+})
+
+export { publishAVideo,getVideoById,updateVideo}

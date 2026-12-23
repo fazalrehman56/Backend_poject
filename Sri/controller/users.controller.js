@@ -51,8 +51,7 @@ const registerUsers = asyncHandler(async (req, res) => {
      console.log("email is ", email)
 
      if ([fullName, email, username, password].some((fileds) =>
-          !fileds?.trim()
-     )) {
+          !fileds?.trim())) {
           throw new ApiError(400, "All Fields are requird")
      }
 
