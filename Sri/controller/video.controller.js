@@ -106,7 +106,7 @@ const getVideoById = asyncHandler(async (req, res) => {
     }
     // agar video unpublished hai AUR dekhne wala owner nahi hai → ?
     const checkValidUser = video[0].owner._id.equals(req.user._id)
-    if (!video.isPublished && !checkValidUser) {
+    if (!video[0].owner.isPublished && !checkValidUser) {
         throw new ApiError(403, "this video is private ");
     }
 
@@ -261,6 +261,13 @@ const togglePublishStatus = asyncHandler(async (req, res) => {
 
     // 5. video.save()
     await video.save()
+    return res.status(200).json(
+        new ApiResponse(
+            200,
+            { isPublished: video.isPublished },
+            video.isPublished ? "Video published" : "Video unpublished"
+        )
+    );
     // 6. 200 + response mein { isPublished: video.isPublished }
     //    message bhi status ke hisaab se: "Video published" ya "Video unpublished"
 })
