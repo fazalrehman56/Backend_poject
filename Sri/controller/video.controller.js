@@ -104,6 +104,12 @@ const getVideoById = asyncHandler(async (req, res) => {
     if (!video?.length) {
         throw new ApiError(404, "video does not exist")
     }
+    // agar video unpublished hai AUR dekhne wala owner nahi hai → ?
+    const checkValidUser = video[0].owner._id.equals(req.user._id)
+    if (!video.isPublished && !checkValidUser) {
+        throw new ApiError(403, "this video is private ");
+    }
+
     const historyUpdate = await User.updateOne({ _id: req.user._id },
         {
             $addToSet: {
@@ -227,9 +233,36 @@ const deleteVideo = asyncHandler(async (req, res) => {
         { watchHistory: videoId },          // Filter: sirf woh users jinke array mein ye videoId hai
         { $pull: { watchHistory: videoId } } // Update: array se is videoId ko nikaal do
     );
-    return res.status(200).json(new ApiResponse(200,{},"Video deleted successfully",))
+    return res.status(200).json(new ApiResponse(200, {}, "Video deleted successfully",))
 
     // 8. 200 + "Video deleted successfully"
 })
+const togglePublishStatus = asyncHandler(async (req, res) => {
+    // 1. videoId lo + isValidObjectId → 400
+    const { videoId } = req.params;
+    if (!isValidObjectId(videoId)) {
+        throw new ApiError(400, "videoID is invalid")
+    }
+    // 2. Video.findById → nahi mili → 404
+    const video = await Video.findById(videoId);
 
-export { publishAVideo, getVideoById, updateVideo,deleteVideo }
+    if (!video) {
+        throw new ApiError(404, "Video not found");
+    }
+    // 3. OWNERSHIP CHECK → 403 (sirf owner hi publish/unpublish kare)
+    const checkValidUser = await video.owner.equals(req.user._id)
+    if (!checkValidUser) {
+        throw new ApiError(403, "You are not authorized to publish/unpublish this video");
+    }
+    // 4. isPublished ko ulta karo: true → false, false → true
+    //    (ek line: video.isPublished = ______ )
+    video.isPublished = !video.isPublished;
+
+
+    // 5. video.save()
+    await video.save()
+    // 6. 200 + response mein { isPublished: video.isPublished }
+    //    message bhi status ke hisaab se: "Video published" ya "Video unpublished"
+})
+
+export { publishAVideo, getVideoById, updateVideo, deleteVideo, togglePublishStatus }
