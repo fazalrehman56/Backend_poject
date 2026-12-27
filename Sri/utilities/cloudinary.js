@@ -7,7 +7,7 @@ cloudinary.config({
     api_secret: process.env.CLOUDINARY_API_SECRET
 });
 
-export const uploadCloudinary = async (localFile) => {
+ export const uploadCloudinary = async (localFile) => {
     try {
         if (!localFile) return null;
 
@@ -25,3 +25,23 @@ export const uploadCloudinary = async (localFile) => {
         return null;
     }
 };
+
+export const deleteFromCloudinary = async (publicId, resourceType = "image") => {
+    
+   try {
+     // 1. publicId nahi hai → null return karo
+     if(!publicId){
+         return null
+     }
+     // 2. cloudinary.uploader.______(publicId, { resource_type: resourceType })
+     //    (Google: "cloudinary uploader destroy")
+     const result = await cloudinary.uploader.destroy(publicId,{
+         resource_type:resourceType
+     })
+     return result
+     // 3. try/catch → error aaye to console.error aur null return
+   } catch (error) {
+    console.log(error)
+    return null
+   }
+}

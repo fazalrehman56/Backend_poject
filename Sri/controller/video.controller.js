@@ -1,10 +1,11 @@
 import ApiError from "../utilities/apierrors.js"
-import { uploadCloudinary } from "../utilities/cloudinary.js"
+import { uploadCloudinary, deleteFromCloudinary } from "../utilities/cloudinary.js"
 import { Video } from "../models/video.models.js"
 import { ApiResponse } from "../utilities/ResponseApi.js"
 import asyncHandler from "../utilities/asynchandler.js"
 import mongoose, { isValidObjectId } from "mongoose"
 import { User } from "../models/user.models.js"
+
 const publishAVideo = asyncHandler(async (req, res) => {
     // 1. title, description req.body se lo, validate karo (khali na hon)
     // 2. videoFile aur thumbnail ke local paths lo, dono check karo
@@ -64,9 +65,9 @@ const getVideoById = asyncHandler(async (req, res) => {
     if (!isValidObjectId(videoId)) {
         throw new ApiError(400, "videoID is invalid")
     }
-    
-   
-        
+
+
+
     const video = await Video.aggregate([
         {
             $match: {
@@ -94,101 +95,141 @@ const getVideoById = asyncHandler(async (req, res) => {
         {
             $addFields: {
                 owner: {
-                    $first: "$owner" 
+                    $first: "$owner"
                 }
             }
         }
     ])
 
-      if (!video?.length) {
-          throw new ApiError(404, "video does not exist")
-     }
-        const historyUpdate =await  User.updateOne({_id :req.user._id}, 
+    if (!video?.length) {
+        throw new ApiError(404, "video does not exist")
+    }
+    const historyUpdate = await User.updateOne({ _id: req.user._id },
         {
-            $addToSet:{ 
-            watchHistory: videoId 
+            $addToSet: {
+                watchHistory: videoId
             }
-            
-        }, { timestamps: false }  )
-        console.log("history update here->",historyUpdate)
-        if(historyUpdate.modifiedCount===1){   //modifiedCount === 1 (True): The video ID was not in the user's watchHistory array yet, so MongoDB successfully added it.
-         await Video.findByIdAndUpdate({_id:videoId},
-            {
-            $inc:{
-                views:1
-            }
-          })
-        }
 
-    return res.status(200).json(new ApiResponse(200,video[0],"videofound succesfully"))
+        }, { timestamps: false })
+    console.log("history update here->", historyUpdate)
+    if (historyUpdate.modifiedCount === 1) {   //modifiedCount === 1 (True): The video ID was not in the user's watchHistory array yet, so MongoDB successfully added it.
+        await Video.findByIdAndUpdate({ _id: videoId },
+            {
+                $inc: {
+                    views: 1
+                }
+            })
+    }
+
+    return res.status(200).json(new ApiResponse(200, video[0], "videofound succesfully"))
 
 
 })
 const updateVideo = asyncHandler(async (req, res) => {
-     // 1. videoId lo (kahan se? getVideoById jaisa) aur isValidObjectId check → 400
-     const { videoId } = req.params;
+    // 1. videoId lo (kahan se? getVideoById jaisa) aur isValidObjectId check → 400
+    const { videoId } = req.params;
     if (!isValidObjectId(videoId)) {
         throw new ApiError(400, "videoID is invalid")
     }
-     // 2. title, description req.body se lo
-     //    thumbnail ka local path req.file se lo (req.files nahi!)
-     const {title,description} = req.body
-     const thumbnail = req.file?.path
-     
-     // 3. kam se kam EK cheez aani chahiye (title, description ya thumbnail)
-     //    teeno khaali hain → 400 "Nothing to update"
-      if (!title?.trim() && !description?.trim() && !thumbnail) {
-    throw new ApiError(400, "Nothing to update, at least one field required");
+    // 2. title, description req.body se lo
+    //    thumbnail ka local path req.file se lo (req.files nahi!)
+    const { title, description } = req.body
+    const thumbnail = req.file?.path
+
+    // 3. kam se kam EK cheez aani chahiye (title, description ya thumbnail)
+    //    teeno khaali hain → 400 "Nothing to update"
+    if (!title?.trim() && !description?.trim() && !thumbnail) {
+        throw new ApiError(400, "Nothing to update, at least one field required");
     }
 
-     // 4. video dhoondo: Video.findById(videoId)
-     //    (yahan aggregate ki zaroorat nahi, owner ki details nahi chahiye)
-     //    nahi mili → 404
-          const video = await Video.findById(videoId)
-          if(!video){
-            throw new ApiError(404,"video id not found")
-          }
-     // 5. OWNERSHIP CHECK 🔐
-     //    video.owner aur req.user._id same hain?
-     //    (=== kaam nahi karega, .equals() ya .toString() use karo)
-     //    nahi → 403 "You are not allowed to edit this video"
-         const checkValidUser = video.owner.equals(req.user._id)
-         if (!checkValidUser) {
-    throw new ApiError(403, "You are not authorized to update this video");
+    // 4. video dhoondo: Video.findById(videoId)
+    //    (yahan aggregate ki zaroorat nahi, owner ki details nahi chahiye)
+    //    nahi mili → 404
+    const video = await Video.findById(videoId)
+    if (!video) {
+        throw new ApiError(404, "video id not found")
     }
-     // 6. agar naya thumbnail aaya hai → Cloudinary pe upload karo
-     //    upload fail → 500
-     let thumbnailUpload = null;
-       if(thumbnail){
-         thumbnailUpload = await uploadCloudinary(thumbnail)
-       
-       if(!thumbnailUpload?.secure_url){
-        throw new ApiError(400, "error while uplaoding file to cloudniary")
-       }
+    // 5. OWNERSHIP CHECK 🔐
+    //    video.owner aur req.user._id same hain?
+    //    (=== kaam nahi karega, .equals() ya .toString() use karo)
+    //    nahi → 403 "You are not allowed to edit this video"
+    const checkValidUser = video.owner.equals(req.user._id)
+    if (!checkValidUser) {
+        throw new ApiError(403, "You are not authorized to update this video");
     }
-       
-      
-     // 7. jo jo field aayi hai, sirf wahi update karo:
-         
-     //    if (title) video.title = title
-     if(title){
-      video.title = title?.trim()
-     }
-     //    if (description) video.description = description
-     if(description){
-       video.description = description?.trim()
-     }
-     //    if (thumbnailUpload) video.thumbnail = thumbnailUpload.secure_url
-     if(thumbnail){
-       video.thumbnail = thumbnailUpload.secure_url
-     }
-     //    phir: await video.save()
-     await video.save()
-     
-     
-     // 8. 200 ke saath updated video bhejo
-      return res.status(200)
-               .json(new ApiResponse(200, video, "video's details Updated/changed"))
+    // 6. agar naya thumbnail aaya hai → Cloudinary pe upload karo
+    //    upload fail → 500
+    let thumbnailUpload = null;
+    if (thumbnail) {
+        thumbnailUpload = await uploadCloudinary(thumbnail)
+
+        if (!thumbnailUpload?.secure_url) {
+            throw new ApiError(500, "error while uplaoding file to cloudniary")
+        }
+    }
+
+
+    // 7. jo jo field aayi hai, sirf wahi update karo:
+
+    //    if (title) video.title = title
+    if (title?.trim()) {
+        video.title = title?.trim()
+    }
+    //    if (description) video.description = description
+    if (description?.trim()) {
+        video.description = description?.trim()
+    }
+    //    if (thumbnailUpload) video.thumbnail = thumbnailUpload.secure_url
+    if (thumbnail) {
+        video.thumbnail = thumbnailUpload.secure_url
+    }
+    //    phir: await video.save()
+    await video.save()
+
+
+    // 8. 200 ke saath updated video bhejo
+    return res.status(200)
+        .json(new ApiResponse(200, video, "video's details Updated/changed"))
+})
+const deleteVideo = asyncHandler(async (req, res) => {
+    // 1. videoId lo + isValidObjectId → 400
+    const { videoId } = req.params;
+    if (!isValidObjectId(videoId)) {
+        throw new ApiError(400, "videoID is invalid")
+    }
+
+    // 2. Video.findById → nahi mili → 404
+    const video = await Video.findById(videoId);
+
+    if (!video) {
+        throw new ApiError(404, "Video not found");
+    }
+    // 3. OWNERSHIP CHECK → 403 (updateVideo jaisa, copy kar sakte ho)
+    const checkValidUser = video.owner.equals(req.user._id)
+    if (!checkValidUser) {
+        throw new ApiError(403, "You are not authorized to update this video");
+    }
+    // 4. video aur thumbnail ke URLs se publicId nikaalo
+    // 4. URLs se publicId nikaalo
+    const videoPublicId = video.videoFile.split("/").pop().split(".")[0]
+    const thumbnailPublicId = video.thumbnail.split("/").pop().split(".")[0]
+    // 5. Cloudinary se dono delete karo
+    //    video → resourceType "video", thumbnail → "image"
+    deleteFromCloudinary(thumbnailPublicId)
+    deleteFromCloudinary(videoPublicId, "video")
+    // 6. Database se video delete karo (findByIdAndDelete)
+    await Video.findByIdAndDelete(video)
+    // 7. 🧹 SAFAI: jin users ki watchHistory mein ye video hai, wahan se hatao
+    //    (sochne wala: ek user nahi, SAB users, to updateOne ya updateMany?
+    //     array se cheez nikaalne ka operator? $addToSet ka ulta)
+    // 7. SAFAI: Sab users ki watchHistory se ye videoId hatao
+    await User.updateMany(
+        { watchHistory: videoId },          // Filter: sirf woh users jinke array mein ye videoId hai
+        { $pull: { watchHistory: videoId } } // Update: array se is videoId ko nikaal do
+    );
+    return res.status(200).json(new ApiResponse(200,{},"Video deleted successfully",))
+
+    // 8. 200 + "Video deleted successfully"
 })
 
-export { publishAVideo,getVideoById,updateVideo}
+export { publishAVideo, getVideoById, updateVideo,deleteVideo }
