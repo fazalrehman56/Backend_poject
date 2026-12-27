@@ -207,7 +207,7 @@ const deleteVideo = asyncHandler(async (req, res) => {
     // 3. OWNERSHIP CHECK → 403 (updateVideo jaisa, copy kar sakte ho)
     const checkValidUser = video.owner.equals(req.user._id)
     if (!checkValidUser) {
-        throw new ApiError(403, "You are not authorized to update this video");
+        throw new ApiError(403, "You are not authorized to delete this video");
     }
     // 4. video aur thumbnail ke URLs se publicId nikaalo
     // 4. URLs se publicId nikaalo
@@ -215,10 +215,10 @@ const deleteVideo = asyncHandler(async (req, res) => {
     const thumbnailPublicId = video.thumbnail.split("/").pop().split(".")[0]
     // 5. Cloudinary se dono delete karo
     //    video → resourceType "video", thumbnail → "image"
-    deleteFromCloudinary(thumbnailPublicId)
-    deleteFromCloudinary(videoPublicId, "video")
+    await deleteFromCloudinary(thumbnailPublicId);
+    await deleteFromCloudinary(videoPublicId, "video");
     // 6. Database se video delete karo (findByIdAndDelete)
-    await Video.findByIdAndDelete(video)
+    await Video.findByIdAndDelete(videoId)
     // 7. 🧹 SAFAI: jin users ki watchHistory mein ye video hai, wahan se hatao
     //    (sochne wala: ek user nahi, SAB users, to updateOne ya updateMany?
     //     array se cheez nikaalne ka operator? $addToSet ka ulta)
