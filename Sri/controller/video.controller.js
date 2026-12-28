@@ -106,7 +106,7 @@ const getVideoById = asyncHandler(async (req, res) => {
     }
     // agar video unpublished hai AUR dekhne wala owner nahi hai → ?
     const checkValidUser = video[0].owner._id.equals(req.user._id)
-    if (!video[0].owner.isPublished && !checkValidUser) {
+    if (!video[0].isPublished && !checkValidUser) {
         throw new ApiError(403, "this video is private ");
     }
 
@@ -117,7 +117,7 @@ const getVideoById = asyncHandler(async (req, res) => {
             }
 
         }, { timestamps: false })
-    console.log("history update here->", historyUpdate)
+    
     if (historyUpdate.modifiedCount === 1) {   //modifiedCount === 1 (True): The video ID was not in the user's watchHistory array yet, so MongoDB successfully added it.
         await Video.findByIdAndUpdate({ _id: videoId },
             {
