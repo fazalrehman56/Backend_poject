@@ -271,5 +271,41 @@ const togglePublishStatus = asyncHandler(async (req, res) => {
     // 6. 200 + response mein { isPublished: video.isPublished }
     //    message bhi status ke hisaab se: "Video published" ya "Video unpublished"
 })
+const getAllVideos = asyncHandler(async (req, res) => {
+    // 1. req.query se lo: page = 1, limit = 10, query, sortBy, sortType, userId
+    //    (sir ke repo mein ye line already hai, defaults ke saath)
+
+    // 2. ek khaali pipeline array banao: const pipeline = []
+
+    // 3. SIRF published videos: pipeline.push({ $match: { isPublished: true } })
+
+    // 4. agar "query" aayi hai → title ya description mein dhoondo
+    //    pipeline.push({ $match: { $or: [
+    //        { title: { $regex: query, $options: "i" } },
+    //        { description: { ... same ... } }
+    //    ] } })
+    //    ($regex = "isme ye shabd hai?", "i" = capital/small farq na pade)
+
+    // 5. agar "userId" aayi hai → sirf us channel ki videos
+    //    pehle isValidObjectId check → 400
+    //    phir $match owner: new mongoose.Types.ObjectId(userId)
+    //    (aggregate hai, to string → ObjectId khud karna padega, yaad hai?)
+
+    // 6. sort: agar sortBy aur sortType aaye hain → unke hisaab se
+    //    warna default: naye pehle (createdAt: -1)
+    //    pipeline.push({ $sort: { [sortBy]: sortType === "asc" ? 1 : -1 } })
+    //    ([sortBy] = variable ki value ko key banana, jaise "views")
+
+    // 7. owner ki details: $lookup + $project + $addFields $first
+    //    (getVideoById se copy kar lo!)
+
+    // 8. paginate karo:
+    //    const result = await Video.aggregatePaginate(
+    //        Video.aggregate(pipeline),
+    //        { page: parseInt(page), limit: parseInt(limit) }
+    //    )
+
+    // 9. 200 + result
+})
 
 export { publishAVideo, getVideoById, updateVideo, deleteVideo, togglePublishStatus }
