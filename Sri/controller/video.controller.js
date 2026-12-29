@@ -308,4 +308,4 @@ const getAllVideos = asyncHandler(async (req, res) => {
     // 9. 200 + result
 })
 
-export { publishAVideo, getVideoById, updateVideo, deleteVideo, togglePublishStatus }
+export { publishAVideo, getVideoById, updateVideo, deleteVideo, togglePublishStatus,getAllVideos }
