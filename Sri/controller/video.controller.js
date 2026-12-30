@@ -278,6 +278,17 @@ const getAllVideos = asyncHandler(async (req, res) => {
 
     // 2. ek khaali pipeline array banao: const pipeline = []
     const pipeline = []
+     //it will become this
+     //pipeline = [
+  //{ $match: { isPublished: true } },
+  //{ $match: { $or: [...] } },
+  //{ $sort: { views: -1 } },
+  //{ $lookup: { from: "users", localField: "owner", foreignField: "_id", as: "ownerDetails", pipeline: [...] } },
+  //{ $addFields: { owner: { $first: "$ownerDetails" } } },
+  //{ $project: { ownerDetails: 0 } }
+//   ]
+
+
     // 3. SIRF published videos: pipeline.push({ $match: { isPublished: true } })
     pipeline.push({
         $match: {
