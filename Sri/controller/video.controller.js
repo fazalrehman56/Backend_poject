@@ -117,7 +117,7 @@ const getVideoById = asyncHandler(async (req, res) => {
             }
 
         }, { timestamps: false })
-    
+
     if (historyUpdate.modifiedCount === 1) {   //modifiedCount === 1 (True): The video ID was not in the user's watchHistory array yet, so MongoDB successfully added it.
         await Video.findByIdAndUpdate({ _id: videoId },
             {
@@ -274,59 +274,69 @@ const togglePublishStatus = asyncHandler(async (req, res) => {
 const getAllVideos = asyncHandler(async (req, res) => {
     // 1. req.query se lo: page = 1, limit = 10, query, sortBy, sortType, userId
     //    (sir ke repo mein ye line already hai, defaults ke saath)
-    const {page = 1, limit = 10, query, sortBy, sortType, userId}= req.query
+    const { page = 1, limit = 10, query, sortBy, sortType, userId } = req.query
 
     // 2. ek khaali pipeline array banao: const pipeline = []
-      const pipeline=[]
+    const pipeline = []
     // 3. SIRF published videos: pipeline.push({ $match: { isPublished: true } })
-           pipeline.push({
-           $match:{
-            isPublished:true
-           }
-           })
+    pipeline.push({
+        $match: {
+            isPublished: true
+        }
+    })
     // 4. agar "query" aayi hai → title ya description mein dhoondo
     //    pipeline.push({ $match: { $or: [
     //        { title: { $regex: query, $options: "i" } },
     //        { description: { ... same ... } }
     //    ] } })
     //    ($regex = "isme ye shabd hai?", "i" = capital/small farq na pade)
-if(query){
-    pipeline.push({
-      $match:{
-        $or:[
-            {title:{$regex: query,$options:"i"}},
-            {description:{$regex: query,$options:"i"}},
-        ]
-      }
-    })
-}
+    if (query) {
+        pipeline.push({
+            $match: {
+                $or: [
+                    { title: { $regex: query, $options: "i" } },
+                    { description: { $regex: query, $options: "i" } },
+                ]
+            }
+        })
+    }
     // 5. agar "userId" aayi hai → sirf us channel ki videos
     //    pehle isValidObjectId check → 400
     //    phir $match owner: new mongoose.Types.ObjectId(userId)
     //    (aggregate hai, to string → ObjectId khud karna padega, yaad hai?)
-
-       if (!isValidObjectId(userId)) {
+    if (userId) {
+        if (!isValidObjectId(userId)) {
             throw new ApiError(400, "Invalid userId");
         }
         pipeline.push({
-            $match:{
-                owner:new mongoose.Types.ObjectId(userId)
+            $match: {
+                owner: new mongoose.Types.ObjectId(userId)
             }
         })
+    }
 
     // 6. sort: agar sortBy aur sortType aaye hain → unke hisaab se
     //    warna default: naye pehle (createdAt: -1)
     //    pipeline.push({ $sort: { [sortBy]: sortType === "asc" ? 1 : -1 } })
     //    ([sortBy] = variable ki value ko key banana, jaise "views")
-    pipeline.push({
-        $sort:{
-            [sortBy]:sortType==="asc"? 1 : -1
-        }
-    })
+    if (sortBy) {
+        pipeline.push({
+            $sort: {
+                [sortBy]: sortType === "asc" ? 1 : -1
+            }
+        })
+    }
+    else {
+      pipeline.push({
+            $sort: {
+                createdAt: -1
+            }
+        })
+    }
 
     // 7. owner ki details: $lookup + $project + $addFields $first
     //    (getVideoById se copy kar lo!)
-     pipeline.push(
+    pipeline.push(
         {
             $lookup: {
                 from: "users",
@@ -363,13 +373,13 @@ if(query){
     //        Video.aggregate(pipeline),
     //        { page: parseInt(page), limit: parseInt(limit) }
     //    )
-     const videos = await Video.aggregatePaginate(
+    const videos = await Video.aggregatePaginate(
         Video.aggregate(pipeline),
-    {page: parseInt(page),limit: parseInt(limit)}
+        { page: parseInt(page), limit: parseInt(limit) }
     );
-    return res.status(200).json(new ApiResponse(200,videos,"here your results/videos"))
+    return res.status(200).json(new ApiResponse(200, videos, "here your results/videos"))
 
     // 9. 200 + result
 })
 
-export { publishAVideo, getVideoById, updateVideo, deleteVideo, togglePublishStatus,getAllVideos }
+export { publishAVideo, getVideoById, updateVideo, deleteVideo, togglePublishStatus, getAllVideos }
