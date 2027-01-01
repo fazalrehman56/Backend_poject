@@ -14,7 +14,7 @@ const toggleSubscription = asyncHandler(async (req, res) => {
     }
 
     // 2. khud ko subscribe? channelId == req.user._id → 400 "You can't subscribe to yourself"
-    if (channelId.equals(req.user._id)) {
+    if (req.user._id.equals(channelId)) {
         throw new ApiError(400, "You can't subscribe to yourself")
     }
     //    (string vs ObjectId: .equals() ya .toString())
@@ -24,7 +24,7 @@ const toggleSubscription = asyncHandler(async (req, res) => {
         throw new ApiError(404, "user dosent exits")
     }
     // 4. pehle se subscribed hai? Subscription.findOne({ Subscriber: ___, Channel: ___ })
-    const isSubscribed = await Subscription.findOne({ Subscriber: req.user._id, Channel: Channel })
+    const isSubscribed = await Subscription.findOne({ Subscriber: req.user._id, Channel: channelId })
     // 5. agar hai → us document ko delete karo
     if (isSubscribed) {
         await Subscription.findByIdAndDelete(isSubscribed._id)
@@ -34,13 +34,13 @@ const toggleSubscription = asyncHandler(async (req, res) => {
     }
     //       → 200, { subscribed: false }, "Unsubscribed"
     //    agar nahi → Subscription.create({ Subscriber: ___, Channel: ___ })
-    if (!isSubscribed) {
+    
 
-        await Subscription.create({ Subscriber: req.user._id, Channel: Channel })
+        await Subscription.create({ Subscriber: req.user._id, Channel: channelId })
         //       → 200, { subscribed: true }, "Subscribed"
         return res.status(200).json(
             new ApiResponse(200, { subscribed: true }, "Subscribed")
         )
-    }
+    
 })
 export {toggleSubscription}
